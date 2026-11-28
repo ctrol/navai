@@ -4,7 +4,7 @@
  *
  * @package NavAi
  * @author 老九
- * @version 1.1.1
+ * @version 1.1.3
  */
 
 // 防止直接访问

@@ -3,7 +3,7 @@ Contributors: ctrol
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,12 @@ Go to the admin URL list page, click "导入导航站", enter the navigation sit
 Go to Theme Settings > General Settings and click the "检查更新" button, or visit the dashboard which auto-checks. Register a license key at Appearance > 高级版授权 to receive commercial version updates. / 进入主题设置 > 通用设置点击"检查更新"按钮，或访问仪表盘自动检查。在"外观 > 高级版授权"注册授权码以接收商业版更新。
 
 == Changelog / 更新日志 ==
+
+= 1.1.3 =
+* 修复个人中心（/my-center/）进入时 body_class 抛出 "Undefined property: stdClass::$post_parent" 警告：补全虚拟页面对象的 WP_Post 全部标准字段。
+* 修复后台仪表盘访问趋势图切换 7/30/90 天后画布高度越撑越大的问题：CSS 固定高度，不再回写 canvas.height。
+* 后台「我的收藏」由独立顶级菜单移入「网址管理」作为子菜单。
+* 统一所有模板文件的 @version 版本号至 1.1.3。
 
 = 1.1.1 =
 * 高级版授权页面全面优化：左右两栏等宽布局（左栏授权状态+更换授权，右栏购买引导+功能对比表），购买引导移至顶部，窄屏自动堆叠。
