@@ -6638,12 +6638,42 @@ add_action('template_redirect', function () {
 		$wp_query->is_home = false;
 		$wp_query->is_404 = false;
 		$wp_query->is_archive = false;
+		// 构造一个字段完整的"虚拟页面"对象。
+		// /my-center/ 走自定义 rewrite（无真实数据库页面），这里手动把 is_page 置真并伪造 queried_object。
+		// 但 WordPress 核心 body_class()（post-template.php）在 is_page() 时会访问 $queried_object->post_parent 等属性，
+		// 若对象缺字段就会抛 "Undefined property: stdClass::$post_parent" 警告。
+		// 因此把 WP_Post 的全部标准字段都补齐，避免核心任意属性访问再触发同类警告。
+		$now     = current_time('mysql');
+		$now_gmt = current_time('mysql', 1);
 		$wp_query->queried_object = (object) array(
-			'ID'        => 0,
-			'post_title' => __('我的', 'navai'),
-			'post_type'  => 'page',
+			'ID'                    => 0,
+			'post_author'           => get_current_user_id(),
+			'post_date'             => $now,
+			'post_date_gmt'         => $now_gmt,
+			'post_content'          => '',
+			'post_title'            => __('我的', 'navai'),
+			'post_excerpt'          => '',
+			'post_status'           => 'publish',
+			'comment_status'        => 'closed',
+			'ping_status'           => 'closed',
+			'post_password'         => '',
+			'post_name'             => 'my-center',
+			'to_ping'               => '',
+			'pinged'                => '',
+			'post_modified'         => $now,
+			'post_modified_gmt'     => $now_gmt,
+			'post_content_filtered' => '',
+			'post_parent'           => 0,
+			'guid'                  => home_url('/my-center/'),
+			'menu_order'            => 0,
+			'post_type'             => 'page',
+			'post_mime_type'        => '',
+			'comment_count'         => 0,
+			'filter'                => 'raw',
 		);
+		$wp_query->queried_object_id = 0;
 		$wp_query->post = $wp_query->queried_object;
+		$GLOBALS['post'] = $wp_query->queried_object;
 		$wp_query->post_count = 1;
 		$wp_query->found_posts = 1;
 
@@ -7751,9 +7781,16 @@ function navai_get_user_ratings($user_id = null) {
     return $ratings;
 }
 
-// 添加到书签快捷按钮的菜单
+// 我的收藏：作为"网址管理"下的子菜单，而不是独立顶级菜单
 add_action('admin_menu', function () {
-    add_menu_page(__('我的收藏', 'navai'), __('我的收藏', 'navai'), 'read', 'navai-bookmarks', 'navai_bookmarks_page', 'dashicons-book', 55);
+    add_submenu_page(
+        'edit.php?post_type=ai_tool',
+        __('我的收藏', 'navai'),
+        __('我的收藏', 'navai'),
+        'read',
+        'navai-bookmarks',
+        'navai_bookmarks_page'
+    );
 }, 100);
 
 function navai_bookmarks_page() {
@@ -7820,7 +7857,8 @@ function navai_bookmarks_page() {
 // 书签页面脚本（移除按钮交互）
 add_action('admin_footer', function () {
     $screen = get_current_screen();
-    if (!$screen || 'navai-bookmarks' !== $screen->id) return;
+    // 作为子菜单挂在网址管理下后，screen id 变为 ai_tool_page_navai-bookmarks
+    if (!$screen || strpos($screen->id, 'navai-bookmarks') === false) return;
     ?>
     <script>
     jQuery(document).ready(function($) {

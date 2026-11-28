@@ -498,6 +498,9 @@ function navai_dashboard_page() {
 	/* 分类分布图 */
 	.navai-dash-cat-chart-row { display: flex; align-items: center; gap: 12px; }
 	.navai-dash-cat-chart-row canvas { flex-shrink: 0; width: 160px !important; height: 160px !important; }
+
+	/* 访问趋势图：CSS 固定高度，避免 canvas height 属性回写后把布局越撑越高 */
+	#navai-trend-chart { display: block; width: 100% !important; height: 240px !important; }
 	.navai-dash-cat-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 	.navai-dash-cat-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 	.navai-dash-cat-legend-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
@@ -521,13 +524,16 @@ function navai_dashboard_page() {
 		// 如果没有 Chart.js，用 Canvas 手绘简易图表
 
 		function drawLineChart(canvas, labels, datasets) {
+			if (!canvas) return;
 			var ctx = canvas.getContext('2d');
 			var dpr = window.devicePixelRatio || 1;
-			var w = canvas.offsetWidth;
-			var h = canvas.offsetHeight || 200;
-			canvas.width = w * dpr;
-			canvas.height = h * dpr;
-			ctx.scale(dpr, dpr);
+			// 高度由 CSS 固定（#navai-trend-chart），这里只同步像素尺寸，
+			// 不能再用 offsetHeight 回写 canvas.height，否则每次切换 7/30/90 天都会把图表越撑越高
+			var w = canvas.clientWidth || canvas.offsetWidth || 600;
+			var h = canvas.clientHeight || 240;
+			canvas.width = Math.round(w * dpr);
+			canvas.height = Math.round(h * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			ctx.clearRect(0, 0, w, h);
 
 			var pad = { top: 10, right: 10, bottom: 30, left: 40 };
